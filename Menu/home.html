@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ten Frames</title>
+  <style>
+    :root {
+      --bg: #b6ccbc;
+      --surface: #ffffff;
+      --ink: #1b1b19;
+      --muted: #5e5d58;
+      --accent: #b4654a;
+      --border: rgba(27, 27, 25, 0.14);
+      --radius: 18px;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    header,
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 2.5rem 1.25rem 1.25rem;
+      max-width: 540px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .social-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 0.95rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .social-links a:hover,
+    .social-links a:focus-visible {
+      background: var(--ink);
+      color: var(--surface);
+      outline: none;
+    }
+
+    .social-links a:active {
+      transform: scale(0.97);
+    }
+
+    main {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0.5rem 1.25rem 4rem;
+      display: grid;
+      gap: 2.25rem;
+    }
+
+    .card {
+      scroll-snap-align: start;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: #e6e3dc;
+    }
+
+    .caption {
+      padding: 1.05rem 1.2rem 1.35rem;
+    }
+
+    .index {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+	.photo-title {
+      margin: 0 0 0.65rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid rgba(180, 101, 74, 0.28);
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      background: linear-gradient(90deg, #b83227 0%, #7d4d35 52%, #236b43 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .photo-title::first-letter {
+      color: var(--accent);
+      font-size: 1.65rem;
+    }
+
+    .caption p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+        scroll-snap-type: none;
+      }
+
+      #snow-canvas {
+        display: none;
+      }
+
+      .card {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .social-links a {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Holiday Spirit Christmas Party</h1>
+        <p>Hosted By: Call Me Old Fashioned + Brightside Aleworks</p>
+      </div>
+      <nav class="social-links" aria-label="Social media">
+        <a href="https://www.facebook.com/profile.php?id=61584560612821" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="http://instagram.com/callmeoldfashionedia" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="gallery"></main>
+  
+    <footer>
+    <div class="header-top">
+      <div>
+        <p>Follow Call Me Old Fashioned!</p>
+      </div>
+      <nav class="social-links" aria-label="Social media">
+        <a href="https://www.facebook.com/profile.php?id=61584560612821" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="http://instagram.com/callmeoldfashionedia" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </nav>
+    </div>
+	</footer>
+  
+  
+  <p style="color: black; font-size: 10px; text-align: center;">There may be variation in color, garnish, and glassware.</p>
+
+  <script>
+    const items = [
+      { img: "images/Terrys.jpeg", title: "Terry's Chocolate Orange", text: "Nostalgic & Bright. All the nostalgic joy of that iconic foil-wrapped holiday candy, just grown up. Double Oaked bourbon smoothed out with a splash of Cointreau, chocolate bitters, and a fragrant spritz of orange blossom water." },
+      { img: "images/Naughty.jpeg", title: "The Naughty List", text: "Bold & Seasonal. Rich bourbon and spicy rye collide with tart cranberry, warm cinnamon, earthly clove and aromatic allspice before being clarified to a crystal-clear, velvety finish and crowned with a ruby Cabernet Sauvignon float." },
+      { img: "images/Orchard.jpeg", title: "Spiced Orchard Toddy", text: "Toasty & Inviting. Rich bourbon stirred into steeped masala chai and house-made apple butter honey syrup, brightened with fresh lemon juice and served warm with a cinnamon stick and star anise. It will warm you up and cure what ails you. " },
+      { img: "images/Oaxacan.jpeg", title: "Oaxacan Sleigh Ride", text: "Smooth & Smoky. Go dashing through the smoke with this warming old fashioned riff! Warm the winter chill with roasted agave, ancho chile, sweet cinnamon spice, and chocolate bitters finished with a bright sleigh-bell snap of orange zest." },
+      { img: "images/Crimson.jpeg", title: "Crimson Flyer", text: "Tart & Bitter. Gin, peach and cranberry infused Aperol, Amaro Nonino, and lemon juice collide in this beautiful holiday Last Word riff sure to have you flyin’ high and feelin’ jolly." },
+      { img: "images/Noggin.jpeg", title: "Don't Go Noggin' Off", text: "Creamy & Robust. Eggnog and aged dark rum meet bold coffee liqueur and rich espresso—a festive wake-up call to keep you awake through the holiday toast and well past the carols. Need to get to sleep for Santa’s arrival? Ask for decaf!" },
+      { img: "images/Mistletoe.jpeg", title: "Mistletoe Lemon Drop", text: "Crisp & Tart. Pucker up for the holidays! We gave a lemon drop a merry makeover with splashes of sweet pomegranate and tangy tart cherry, served icy cold in a sugar-rimmed glass! So good, you might hang out under the mistletoe all night." },
+      { img: "images/Grinch.jpeg", title: "The Grinch's Clear Conscience", text: "Velvety & Decadent. He stole the green right out of the pistachio and left behind pure holiday magic. Aged rum, pistachio cream, coconut, and pineapple are milk-washed for a silky smooth treat. So good, your heart might just grow three sizes." },
+      { img: "images/Macaroon.jpeg", title: "Fireside Macaroon", text: "Dark & Decadent. This bold Manhattan riff is dessert in a glass! Molasses-spiced black rum, rich amaretto and coconut are balanced by herbal Amaro Montenegro, dark cacao, and toasted almond bitters." },
+      { img: "images/Feliz.jpeg", title: "Feliz Navidad Mule", text: "Light & Refreshing. This impossibly merry mule brings together crisp blanco tequila, blood orange, cinnamon, lime, and fiery ginger beer over ice and served with a fragrant sprig of rosemary & festive cranberries. " }
+    ];
+
+    const gallery = document.getElementById("gallery");
+
+    items.forEach((item, i) => {
+      const figure = document.createElement("figure");
+      figure.className = "card";
+      figure.innerHTML = `
+        <img src="${item.img}" alt="${item.title} — ${item.text}" loading="${i < 2 ? "eager" : "lazy"}" decoding="async" />
+        <figcaption class="caption">
+          <span class="index">${String(i + 1).padStart(2, "0")} / 10</span>
+          <h2 class="photo-title">${item.title}</h2>
+          <p>${item.text}</p>
+        </figcaption>
+      `;
+      gallery.appendChild(figure);
+    });
+
+    const cards = document.querySelectorAll(".card");
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.18,
+          rootMargin: "0px 0px -40px 0px"
+        }
+      );
+
+      cards.forEach((card) => observer.observe(card));
+    } else {
+      cards.forEach((card) => card.classList.add("is-visible"));
+    }
+
+    (() => {
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (reducedMotion.matches) return;
+
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let flakes = [];
+      let rafId = 0;
+      let lastTime = performance.now();
+
+      function createFlake(randomY = true) {
+        const depth = Math.random();
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -12 - Math.random() * 40,
+          radius: 1.2 + depth * 2.8,
+          speedY: 28 + depth * 56,
+          swayAmp: 8 + depth * 18,
+          swaySpeed: 0.8 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + depth * 0.55
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.min(140, Math.max(45, Math.round((width * height) / 14000)));
+        if (flakes.length === 0) {
+          flakes = Array.from({ length: targetCount }, () => createFlake(true));
+        } else if (flakes.length > targetCount) {
+          flakes.length = targetCount;
+        } else {
+          while (flakes.length < targetCount) {
+            flakes.push(createFlake(true));
+          }
+        }
+      }
+
+      function tick(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (const flake of flakes) {
+          flake.phase += flake.swaySpeed * dt;
+          flake.y += flake.speedY * dt;
+          const drawX = flake.x + Math.sin(flake.phase) * flake.swayAmp;
+
+          if (flake.y - flake.radius > height) {
+            Object.assign(flake, createFlake(false));
+            flake.y = -flake.radius * 2;
+          }
+
+          ctx.beginPath();
+          ctx.arc(drawX, flake.y, flake.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha.toFixed(3)})`;
+          ctx.shadowColor = "rgba(27, 27, 25, 0.16)";
+          ctx.shadowBlur = 3;
+          ctx.fill();
+        }
+
+        ctx.shadowBlur = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function handleVisibility() {
+        if (document.hidden) {
+          cancelAnimationFrame(rafId);
+        } else {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      document.addEventListener("visibilitychange", handleVisibility);
+      reducedMotion.addEventListener("change", () => {
+        if (reducedMotion.matches) {
+          cancelAnimationFrame(rafId);
+          ctx.clearRect(0, 0, width, height);
+        } else {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      });
+
+      rafId = requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
